@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palm Precision Data Calibration</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+        .form-card {
+            background: #1e1e1e;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 680px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #2b2b2b;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        input::placeholder { color: #777; }
+        .optional-tag { font-weight: normal; color: #aaa; font-size: 12px; }
+        
+        .viewport-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 15px;
+            border: 2px solid #333;
+        }
+        video, #preview-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        video {
+            transform: scaleX(-1);
+        }
+        #preview-img {
+            display: none;
+            z-index: 2;
+        }
+        .overlay-stencil {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.85;
+            z-index: 3;
+        }
+        .timer-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            font-weight: bold;
+            color: #ff4757;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+            display: none;
+            z-index: 4;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+        #capture-btn { background: #1e90ff; }
+        #capture-btn:hover { background: #3742fa; }
+        
+        #submit-btn { 
+            background: #2ed573; 
+            display: none;
+        }
+        #submit-btn:hover { background: #26af5f; }
+        
+        button:disabled { background: #555 !important; cursor: not-allowed; }
+        #canvas-preview { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <h2>SPI Palmistry Dataset Intake</h2>
+        <p style="color: #aaa; font-size: 14px; margin-top: -5px;">Maximizing predictive precision with zero computational accuracy.</p>
+        
+        <div class="input-group">
+            <label for="username">Your Name <span class="optional-tag">(Optional - leave blank for Anonymous)</span></label>
+            <input type="text" id="username" placeholder="e.g., Ramanujan (or skip)">
+        </div>
+
+        <div class="input-group">
+            <label for="spi">1st Semester SPI <span style="color:#ff4757;">*</span></label>
+            <input type="number" id="spi" step="0.01" min="0" max="10" placeholder="e.g., 8.76" required>
+        </div>
+
+        <label>Try to take the picture in natural light.
+          Bring palms close to camera to fill the green stencils entirely:</label>
+        <div class="viewport-wrapper">
+            <video id="webcam" autoplay playsinline></video>
+            <img id="preview-img" alt="Captured Palm Preview">
+            
+            <!-- Scaled-Up High Resolution Dual Hand Guide -->
+            <svg class="overlay-stencil" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg">
+                <!-- Enlarged Left Palm Path Profile -->
+                <path d="M170,475 C140,410 95,370 95,270 C95,200 115,100 125,70 C128,55 148,55 148,70 C148,110 155,180 155,180 C155,180 162,90 170,50 C173,35 193,35 193,50 C193,110 200,190 200,190 C200,190 208,80 215,40 C218,25 238,25 238,40 C238,100 238,200 238,200 C238,200 252,110 260,80 C263,65 283,65 283,80 C280,150 270,260 285,310 C300,360 335,390 320,445 C312,470 260,480 215,480 Z" 
+                      fill="none" stroke="#00ff88" stroke-width="3.5" stroke-dasharray="8,4"/>
+                
+                <!-- Enlarged Right Palm Path Profile -->
+                <path d="M470,475 C500,410 545,370 545,270 C545,200 525,100 515,70 C512,55 492,55 492,70 C492,110 485,180 485,180 C485,180 478,90 470,50 C467,35 447,35 447,50 C447,110 440,190 440,190 C440,190 432,80 425,40 C422,25 402,25 402,40 C402,100 402,200 402,200 C402,200 388,110 380,80 C377,65 357,65 357,80 C360,150 370,260 355,310 C340,360 305,390 320,445 C328,470 380,480 425,480 Z" 
+                      fill="none" stroke="#00ff88" stroke-width="3.5" stroke-dasharray="8,4"/>
+            </svg>
+
+            <div class="timer-display" id="timer">5</div>
+        </div>
+
+        <button id="capture-btn">Start 5s Capture Timer</button>
+        <button id="submit-btn">Submit Data to Cloud</button>
+    </div>
+
+    <canvas id="canvas-preview" width="640" height="480"></canvas>
+
+    <script>
+
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtCkok1LH08Cqx1ppPa0pV1HCMeqckIG_S2tIjy8QcsQe24jRgfFMaV6WN3lbbS1Wb/exec";
+
+        const video = document.getElementById('webcam');
+        const previewImg = document.getElementById('preview-img');
+        const captureBtn = document.getElementById('capture-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const timerDisplay = document.getElementById('timer');
+        const canvas = document.getElementById('canvas-preview');
+        const ctx = canvas.getContext('2d');
+
+        let latestCapturedBase64 = null;
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480, facingMode: "user" }, 
+                    audio: false 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("Camera access required for high-resolution palm contour mapping.");
+            }
+        }
+
+        captureBtn.addEventListener('click', () => {
+            previewImg.style.display = 'none';
+            submitBtn.style.display = 'none';
+            
+            let count = 5;
+            timerDisplay.style.display = 'block';
+            timerDisplay.textContent = count;
+            captureBtn.disabled = true;
+
+            const countdown = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    timerDisplay.textContent = count;
+                } else {
+                    clearInterval(countdown);
+                    timerDisplay.style.display = 'none';
+                    freezeFramePreview();
+                }
+            }, 1000);
+        });
+
+        function freezeFramePreview() {
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            
+            latestCapturedBase64 = canvas.toDataURL('image/jpeg', 0.95); // High quality JPEG setting
+            
+            previewImg.src = latestCapturedBase64;
+            previewImg.style.display = 'block';
+            
+            captureBtn.disabled = false;
+            captureBtn.textContent = "Retake Photo";
+            submitBtn.style.display = 'block';
+        }
+
+        submitBtn.addEventListener('click', () => {
+            const spiValue = document.getElementById('spi').value;
+            if (!spiValue || spiValue < 0 || spiValue > 10) {
+                alert("Please input a valid 1st Semester SPI value between 0.00 and 10.00.");
+                return;
+            }
+
+            if (!latestCapturedBase64) {
+                alert("Please capture your optical data layout before submitting.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            captureBtn.disabled = true;
+            submitBtn.textContent = "Uploading High-Res Data...";
+
+            const nameValue = document.getElementById('username').value;
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: nameValue,
+                    spi: spiValue,
+                    image: latestCapturedBase64
+                })
+            })
+            .then(() => {
+                alert("High-resolution palm matrices cataloged successfully!");
+                resetForm();
+            })
+            .catch(err => {
+                alert("Upload infrastructure timeout. Try re-submitting.");
+                submitBtn.disabled = false;
+                captureBtn.disabled = false;
+                submitBtn.textContent = "Submit Data to Cloud";
+            });
+        });
+
+        function resetForm() {
+            document.getElementById('username').value = '';
+            document.getElementById('spi').value = '';
+            previewImg.style.display = 'none';
+            submitBtn.style.display = 'none';
+            latestCapturedBase64 = null;
+            
+            submitBtn.disabled = false;
+            captureBtn.disabled = false;
+            captureBtn.textContent = "Start 5s Capture Timer";
+            submitBtn.textContent = "Submit Data to Cloud";
+        }
+
+        window.addEventListener('DOMContentLoaded', startCamera);
+    </script>
+</body>
+</html>
